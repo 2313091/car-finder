@@ -1,5 +1,6 @@
 package uk.ac.chester.carfinder.ui.screens
 
+import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +42,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -48,9 +50,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import kotlinx.coroutines.launch
 import uk.ac.chester.carfinder.data.ParkingSpot
 import uk.ac.chester.carfinder.data.PhotoStore
 import uk.ac.chester.carfinder.ui.components.LocationOffNotice
@@ -70,6 +74,7 @@ fun ParkScreen(
     spot: ParkingSpot?,
     isLoading: Boolean,
     canPark: Boolean,
+    hasCamera: Boolean,
     locationDenied: Boolean,
     locationOff: Boolean,
     message: String?,
@@ -114,6 +119,7 @@ fun ParkScreen(
 
     // Shows a short message at the bottom of the screen when something went wrong
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     LaunchedEffect(message) {
         if (message != null) {
             snackbarHostState.showSnackbar(message)
@@ -163,16 +169,35 @@ fun ParkScreen(
                         SpotPhoto(path = path, modifier = Modifier.height(160.dp))
                         Spacer(modifier = Modifier.height(12.dp))
                     }
-                    OutlinedButton(
-                        onClick = {
-                            val file = photoStore.newPhotoFile()
-                            pendingPhotoPath = file.absolutePath
-                            takePicture.launch(photoStore.uriFor(file))
+                    if (hasCamera) {
+                        OutlinedButton(
+                            onClick = {
+                                val file = photoStore.newPhotoFile()
+                                pendingPhotoPath = file.absolutePath
+                                try {
+                                    takePicture.launch(photoStore.uriFor(file))
+                                } catch (e: ActivityNotFoundException) {
+                                    // There is a camera but no app that can take the picture
+                                    photoStore.delete(pendingPhotoPath)
+                                    pendingPhotoPath = null
+                                    scope.launch {
+                                        snackbarHostState.showSnackbar("No camera app was found")
+                                    }
+                                }
+                            }
+                        ) {
+                            Icon(imageVector = Icons.Filled.PhotoCamera, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(if (photoPath == null) "Add photo" else "Retake photo")
                         }
-                    ) {
-                        Icon(imageVector = Icons.Filled.PhotoCamera, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(if (photoPath == null) "Add photo" else "Retake photo")
+                    } else {
+                        // The photo is optional, so parking still works without a camera
+                        Text(
+                            text = "This device has no camera, so a photo cannot be added.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
                     }
                     Spacer(modifier = Modifier.height(24.dp))
                     if (locationDenied) {
@@ -283,6 +308,7 @@ private fun ParkScreenEmptyPreview() {
             spot = null,
             isLoading = false,
             canPark = true,
+            hasCamera = true,
             locationDenied = false,
             locationOff = false,
             message = null,
@@ -310,6 +336,7 @@ private fun ParkScreenParkedPreview() {
             ),
             isLoading = false,
             canPark = true,
+            hasCamera = true,
             locationDenied = false,
             locationOff = false,
             message = null,

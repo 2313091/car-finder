@@ -1,6 +1,7 @@
 package uk.ac.chester.carfinder.ui
 
 import android.annotation.SuppressLint
+import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -52,6 +53,11 @@ fun CarFinderApp(viewModel: ParkingViewModel = viewModel()) {
     val userLocation by viewModel.userLocation.collectAsStateWithLifecycle()
     val locationOn by viewModel.locationOn.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
+    // False on a device with no camera at all, front or back
+    val hasCamera = remember {
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
+    }
+
     var hasPermission by remember { mutableStateOf(false) }
     // True once the user has answered the permission question, so a refusal can be told
     // apart from simply not having been asked yet
@@ -85,6 +91,7 @@ fun CarFinderApp(viewModel: ParkingViewModel = viewModel()) {
                 spot = spot,
                 isLoading = isLoading,
                 canPark = hasPermission && locationOn && !isSaving,
+                hasCamera = hasCamera,
                 locationDenied = locationDenied,
                 locationOff = !locationOn,
                 message = message,
