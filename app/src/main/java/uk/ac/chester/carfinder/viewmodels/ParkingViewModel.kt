@@ -15,13 +15,15 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import uk.ac.chester.carfinder.data.ParkingDatabase
+import uk.ac.chester.carfinder.data.ParkingRepository
 import uk.ac.chester.carfinder.data.ParkingSpot
 import uk.ac.chester.carfinder.location.CompassSensor
 import uk.ac.chester.carfinder.location.LocationProvider
 
 class ParkingViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val parkingDao = ParkingDatabase.getInstance(application).parkingDao()
+    private val repository =
+        ParkingRepository(ParkingDatabase.getInstance(application).parkingDao())
     private val locationProvider = LocationProvider(application)
     private val compassSensor = CompassSensor(application)
 
@@ -30,7 +32,7 @@ class ParkingViewModel(application: Application) : AndroidViewModel(application)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
     // The spot the car is parked in now, or null when no car is parked
-    val currentSpot: StateFlow<ParkingSpot?> = parkingDao.currentSpot()
+    val currentSpot: StateFlow<ParkingSpot?> = repository.currentSpot
         .onEach { _isLoading.value = false }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
@@ -61,15 +63,7 @@ class ParkingViewModel(application: Application) : AndroidViewModel(application)
             _isSaving.value = true
             val location = locationProvider.currentLocation()
             if (location != null) {
-                parkingDao.insert(
-                    ParkingSpot(
-                        latitude = location.latitude,
-                        longitude = location.longitude,
-                        note = note,
-                        photoPath = photoPath,
-                        parkedAt = System.currentTimeMillis()
-                    )
-                )
+                repository.park(location.latitude, location.longitude, note, photoPath)
             }
             _isSaving.value = false
         }
