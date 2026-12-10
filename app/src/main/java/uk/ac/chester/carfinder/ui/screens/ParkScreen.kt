@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LocalParking
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material3.AlertDialog
@@ -25,6 +26,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -67,6 +69,7 @@ fun ParkScreen(
     onPark: (note: String, photoPath: String?) -> Unit,
     onFindCar: () -> Unit,
     onLeave: () -> Unit,
+    onShowHistory: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -101,7 +104,16 @@ fun ParkScreen(
 
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text("Car Finder") }) }
+        topBar = {
+            TopAppBar(
+                title = { Text("Car Finder") },
+                actions = {
+                    IconButton(onClick = onShowHistory) {
+                        Icon(imageVector = Icons.Filled.History, contentDescription = "History")
+                    }
+                }
+            )
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -246,7 +258,8 @@ private fun ParkScreenEmptyPreview() {
             canPark = true,
             onPark = { _, _ -> },
             onFindCar = {},
-            onLeave = {}
+            onLeave = {},
+            onShowHistory = {}
         )
     }
 }
@@ -266,7 +279,8 @@ private fun ParkScreenParkedPreview() {
             canPark = true,
             onPark = { _, _ -> },
             onFindCar = {},
-            onLeave = {}
+            onLeave = {},
+            onShowHistory = {}
         )
     }
 }

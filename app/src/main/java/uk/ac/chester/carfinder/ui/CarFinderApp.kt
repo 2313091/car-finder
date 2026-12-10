@@ -18,6 +18,7 @@ import androidx.navigation.compose.rememberNavController
 import uk.ac.chester.carfinder.location.openWalkingDirections
 import uk.ac.chester.carfinder.ui.components.RequestLocationPermission
 import uk.ac.chester.carfinder.ui.screens.FindCarScreen
+import uk.ac.chester.carfinder.ui.screens.HistoryScreen
 import uk.ac.chester.carfinder.ui.screens.MapScreen
 import uk.ac.chester.carfinder.ui.screens.ParkScreen
 import uk.ac.chester.carfinder.viewmodels.ParkingViewModel
@@ -27,6 +28,7 @@ private object Routes {
     const val PARK = "park"
     const val FIND = "find"
     const val MAP = "map"
+    const val HISTORY = "history"
 }
 
 // The top of the app's interface: it holds the navigation between the screens
@@ -65,7 +67,8 @@ fun CarFinderApp(viewModel: ParkingViewModel = viewModel()) {
                 canPark = hasPermission && !isSaving,
                 onPark = { note, photoPath -> viewModel.parkHere(note, photoPath) },
                 onFindCar = { navController.navigate(Routes.FIND) { launchSingleTop = true } },
-                onLeave = { viewModel.leaveSpot() }
+                onLeave = { viewModel.leaveSpot() },
+                onShowHistory = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } }
             )
         }
         composable(Routes.FIND) {
@@ -99,6 +102,11 @@ fun CarFinderApp(viewModel: ParkingViewModel = viewModel()) {
                     onBack = { navController.popBackStack() }
                 )
             }
+        }
+        composable(Routes.HISTORY) {
+            // Collected here so that the list is read only while this screen is on show
+            val pastSpots by viewModel.pastSpots.collectAsStateWithLifecycle()
+            HistoryScreen(spots = pastSpots, onBack = { navController.popBackStack() })
         }
     }
 }
