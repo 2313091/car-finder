@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import uk.ac.chester.carfinder.data.ParkingSpot
 import uk.ac.chester.carfinder.data.PhotoStore
+import uk.ac.chester.carfinder.ui.components.LocationPermissionNotice
 import uk.ac.chester.carfinder.ui.components.NoCarParked
 import uk.ac.chester.carfinder.ui.theme.CarFinderTheme
 import java.io.File
@@ -66,10 +67,12 @@ fun ParkScreen(
     spot: ParkingSpot?,
     isLoading: Boolean,
     canPark: Boolean,
+    locationDenied: Boolean,
     onPark: (note: String, photoPath: String?) -> Unit,
     onFindCar: () -> Unit,
     onLeave: () -> Unit,
     onShowHistory: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -155,6 +158,10 @@ fun ParkScreen(
                         Text(if (photoPath == null) "Add photo" else "Retake photo")
                     }
                     Spacer(modifier = Modifier.height(24.dp))
+                    if (locationDenied) {
+                        LocationPermissionNotice(onOpenSettings = onOpenSettings)
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
                     Button(
                         onClick = { onPark(note.trim(), photoPath) },
                         enabled = canPark
@@ -256,10 +263,12 @@ private fun ParkScreenEmptyPreview() {
             spot = null,
             isLoading = false,
             canPark = true,
+            locationDenied = false,
             onPark = { _, _ -> },
             onFindCar = {},
             onLeave = {},
-            onShowHistory = {}
+            onShowHistory = {},
+            onOpenSettings = {}
         )
     }
 }
@@ -277,10 +286,12 @@ private fun ParkScreenParkedPreview() {
             ),
             isLoading = false,
             canPark = true,
+            locationDenied = false,
             onPark = { _, _ -> },
             onFindCar = {},
             onLeave = {},
-            onShowHistory = {}
+            onShowHistory = {},
+            onOpenSettings = {}
         )
     }
 }

@@ -32,6 +32,7 @@ import uk.ac.chester.carfinder.location.arrowRotation
 import uk.ac.chester.carfinder.location.bearingDegrees
 import uk.ac.chester.carfinder.location.distanceMetres
 import uk.ac.chester.carfinder.ui.components.DirectionArrow
+import uk.ac.chester.carfinder.ui.components.LocationPermissionNotice
 import uk.ac.chester.carfinder.ui.theme.CarFinderTheme
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -47,7 +48,9 @@ fun FindCarScreen(
     spot: ParkingSpot,
     userLocation: Location?,
     heading: Double?,
+    locationDenied: Boolean,
     onShowMap: () -> Unit,
+    onOpenSettings: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -76,7 +79,9 @@ fun FindCarScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            if (userLocation == null) {
+            if (locationDenied) {
+                LocationPermissionNotice(onOpenSettings = onOpenSettings)
+            } else if (userLocation == null) {
                 CircularProgressIndicator()
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(text = "Finding your position…", style = MaterialTheme.typography.bodyLarge)
@@ -155,7 +160,9 @@ private fun FindCarScreenPreview() {
             spot = previewSpot,
             userLocation = here,
             heading = 20.0,
+            locationDenied = false,
             onShowMap = {},
+            onOpenSettings = {},
             onBack = {}
         )
     }
@@ -169,7 +176,9 @@ private fun FindCarScreenWaitingPreview() {
             spot = previewSpot,
             userLocation = null,
             heading = null,
+            locationDenied = false,
             onShowMap = {},
+            onOpenSettings = {},
             onBack = {}
         )
     }

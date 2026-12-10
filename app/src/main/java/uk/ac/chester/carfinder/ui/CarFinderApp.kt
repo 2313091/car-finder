@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -17,6 +18,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import uk.ac.chester.carfinder.location.openWalkingDirections
 import uk.ac.chester.carfinder.ui.components.RequestLocationPermission
+import uk.ac.chester.carfinder.ui.components.hasLocationPermission
+import uk.ac.chester.carfinder.ui.components.openAppSettings
 import uk.ac.chester.carfinder.ui.screens.FindCarScreen
 import uk.ac.chester.carfinder.ui.screens.HistoryScreen
 import uk.ac.chester.carfinder.ui.screens.MapScreen
@@ -47,8 +50,21 @@ fun CarFinderApp(viewModel: ParkingViewModel = viewModel()) {
     val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
     val userLocation by viewModel.userLocation.collectAsStateWithLifecycle()
     var hasPermission by remember { mutableStateOf(false) }
+    // True once the user has answered the permission question, so a refusal can be told
+    // apart from simply not having been asked yet
+    var permissionAnswered by remember { mutableStateOf(false) }
+    val locationDenied = permissionAnswered && !hasPermission
 
-    RequestLocationPermission { granted -> hasPermission = granted }
+    RequestLocationPermission { granted ->
+        hasPermission = granted
+        permissionAnswered = true
+    }
+    // The permission can be changed in Settings while the app is in the background,
+    // so it is checked again every time the app comes back to the front
+    LifecycleResumeEffect(Unit) {
+        hasPermission = hasLocationPermission(context)
+        onPauseOrDispose { }
+    }
 
     // Follow the position only while a screen that shows it is visible
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -65,10 +81,12 @@ fun CarFinderApp(viewModel: ParkingViewModel = viewModel()) {
                 spot = spot,
                 isLoading = isLoading,
                 canPark = hasPermission && !isSaving,
+                locationDenied = locationDenied,
                 onPark = { note, photoPath -> viewModel.parkHere(note, photoPath) },
                 onFindCar = { navController.navigate(Routes.FIND) { launchSingleTop = true } },
                 onLeave = { viewModel.leaveSpot() },
-                onShowHistory = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } }
+                onShowHistory = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } },
+                onOpenSettings = { openAppSettings(context) }
             )
         }
         composable(Routes.FIND) {
@@ -80,7 +98,9 @@ fun CarFinderApp(viewModel: ParkingViewModel = viewModel()) {
                     spot = parkedSpot,
                     userLocation = userLocation,
                     heading = heading,
+                    locationDenied = locationDenied,
                     onShowMap = { navController.navigate(Routes.MAP) { launchSingleTop = true } },
+                    onOpenSettings = { openAppSettings(context) },
                     onBack = { navController.popBackStack() }
                 )
             }
