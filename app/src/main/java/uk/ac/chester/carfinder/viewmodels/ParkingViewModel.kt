@@ -69,6 +69,14 @@ class ParkingViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    // Called when the user drives away: the current spot stops being the current one
+    fun leaveSpot() {
+        val spot = currentSpot.value ?: return
+        viewModelScope.launch {
+            repository.leave(spot)
+        }
+    }
+
     // Starts following the phone's position for the find screen
     @RequiresPermission(
         anyOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION]

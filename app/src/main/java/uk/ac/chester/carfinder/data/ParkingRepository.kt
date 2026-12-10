@@ -21,4 +21,9 @@ class ParkingRepository(private val parkingDao: ParkingDao) {
             )
         )
     }
+
+    // Marks a spot as left. The row is kept, with the time, so it can appear in the history.
+    suspend fun leave(spot: ParkingSpot) {
+        parkingDao.update(spot.copy(leftAt = System.currentTimeMillis()))
+    }
 }

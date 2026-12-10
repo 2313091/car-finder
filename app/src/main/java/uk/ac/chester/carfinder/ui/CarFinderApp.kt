@@ -64,7 +64,8 @@ fun CarFinderApp(viewModel: ParkingViewModel = viewModel()) {
                 isLoading = isLoading,
                 canPark = hasPermission && !isSaving,
                 onPark = { note, photoPath -> viewModel.parkHere(note, photoPath) },
-                onFindCar = { navController.navigate(Routes.FIND) { launchSingleTop = true } }
+                onFindCar = { navController.navigate(Routes.FIND) { launchSingleTop = true } },
+                onLeave = { viewModel.leaveSpot() }
             )
         }
         composable(Routes.FIND) {

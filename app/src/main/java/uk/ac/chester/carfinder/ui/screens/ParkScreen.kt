@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.LocalParking
 import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,6 +30,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,6 +66,7 @@ fun ParkScreen(
     canPark: Boolean,
     onPark: (note: String, photoPath: String?) -> Unit,
     onFindCar: () -> Unit,
+    onLeave: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -149,14 +152,17 @@ fun ParkScreen(
                         Text("Park here")
                     }
                 }
-                else -> ParkedSummary(spot = spot, onFindCar = onFindCar)
+                else -> ParkedSummary(spot = spot, onFindCar = onFindCar, onLeave = onLeave)
             }
         }
     }
 }
 
 @Composable
-private fun ParkedSummary(spot: ParkingSpot, onFindCar: () -> Unit) {
+private fun ParkedSummary(spot: ParkingSpot, onFindCar: () -> Unit, onLeave: () -> Unit) {
+    // True while the "are you sure" question is on screen
+    var confirmLeave by rememberSaveable { mutableStateOf(false) }
+
     Icon(
         imageVector = Icons.Filled.DirectionsCar,
         contentDescription = null,
@@ -184,6 +190,33 @@ private fun ParkedSummary(spot: ParkingSpot, onFindCar: () -> Unit) {
         Spacer(modifier = Modifier.width(8.dp))
         Text("Find my car")
     }
+    Spacer(modifier = Modifier.height(8.dp))
+    OutlinedButton(onClick = { confirmLeave = true }) {
+        Text("I've left this spot")
+    }
+
+    if (confirmLeave) {
+        AlertDialog(
+            onDismissRequest = { confirmLeave = false },
+            title = { Text("Leave this spot?") },
+            text = { Text("The app will stop pointing to it. You can park again whenever you like.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmLeave = false
+                        onLeave()
+                    }
+                ) {
+                    Text("Leave")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmLeave = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 }
 
 // Shows a photo from the app's storage with rounded corners
@@ -207,7 +240,14 @@ fun formatTime(millis: Long): String =
 @Composable
 private fun ParkScreenEmptyPreview() {
     CarFinderTheme {
-        ParkScreen(spot = null, isLoading = false, canPark = true, onPark = { _, _ -> }, onFindCar = {})
+        ParkScreen(
+            spot = null,
+            isLoading = false,
+            canPark = true,
+            onPark = { _, _ -> },
+            onFindCar = {},
+            onLeave = {}
+        )
     }
 }
 
@@ -225,7 +265,8 @@ private fun ParkScreenParkedPreview() {
             isLoading = false,
             canPark = true,
             onPark = { _, _ -> },
-            onFindCar = {}
+            onFindCar = {},
+            onLeave = {}
         )
     }
 }
