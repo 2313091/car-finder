@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.LocalParking
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material3.Button
@@ -62,6 +63,7 @@ fun ParkScreen(
     isLoading: Boolean,
     canPark: Boolean,
     onPark: (note: String, photoPath: String?) -> Unit,
+    onFindCar: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -147,14 +149,14 @@ fun ParkScreen(
                         Text("Park here")
                     }
                 }
-                else -> ParkedSummary(spot)
+                else -> ParkedSummary(spot = spot, onFindCar = onFindCar)
             }
         }
     }
 }
 
 @Composable
-private fun ParkedSummary(spot: ParkingSpot) {
+private fun ParkedSummary(spot: ParkingSpot, onFindCar: () -> Unit) {
     Icon(
         imageVector = Icons.Filled.DirectionsCar,
         contentDescription = null,
@@ -175,6 +177,12 @@ private fun ParkedSummary(spot: ParkingSpot) {
     spot.photoPath?.let { path ->
         Spacer(modifier = Modifier.height(16.dp))
         SpotPhoto(path = path, modifier = Modifier.height(240.dp))
+    }
+    Spacer(modifier = Modifier.height(24.dp))
+    Button(onClick = onFindCar) {
+        Icon(imageVector = Icons.Filled.Explore, contentDescription = null)
+        Spacer(modifier = Modifier.width(8.dp))
+        Text("Find my car")
     }
 }
 
@@ -199,7 +207,7 @@ fun formatTime(millis: Long): String =
 @Composable
 private fun ParkScreenEmptyPreview() {
     CarFinderTheme {
-        ParkScreen(spot = null, isLoading = false, canPark = true, onPark = { _, _ -> })
+        ParkScreen(spot = null, isLoading = false, canPark = true, onPark = { _, _ -> }, onFindCar = {})
     }
 }
 
@@ -216,7 +224,8 @@ private fun ParkScreenParkedPreview() {
             ),
             isLoading = false,
             canPark = true,
-            onPark = { _, _ -> }
+            onPark = { _, _ -> },
+            onFindCar = {}
         )
     }
 }
