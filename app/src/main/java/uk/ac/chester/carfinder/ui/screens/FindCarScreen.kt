@@ -32,6 +32,7 @@ import uk.ac.chester.carfinder.location.arrowRotation
 import uk.ac.chester.carfinder.location.bearingDegrees
 import uk.ac.chester.carfinder.location.distanceMetres
 import uk.ac.chester.carfinder.ui.components.DirectionArrow
+import uk.ac.chester.carfinder.ui.components.LocationOffNotice
 import uk.ac.chester.carfinder.ui.components.LocationPermissionNotice
 import uk.ac.chester.carfinder.ui.theme.CarFinderTheme
 import java.util.Locale
@@ -49,8 +50,10 @@ fun FindCarScreen(
     userLocation: Location?,
     heading: Double?,
     locationDenied: Boolean,
+    locationOff: Boolean,
     onShowMap: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenLocationSettings: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -81,6 +84,8 @@ fun FindCarScreen(
         ) {
             if (locationDenied) {
                 LocationPermissionNotice(onOpenSettings = onOpenSettings)
+            } else if (locationOff) {
+                LocationOffNotice(onOpenLocationSettings = onOpenLocationSettings)
             } else if (userLocation == null) {
                 CircularProgressIndicator()
                 Spacer(modifier = Modifier.height(16.dp))
@@ -161,8 +166,10 @@ private fun FindCarScreenPreview() {
             userLocation = here,
             heading = 20.0,
             locationDenied = false,
+            locationOff = false,
             onShowMap = {},
             onOpenSettings = {},
+            onOpenLocationSettings = {},
             onBack = {}
         )
     }
@@ -177,8 +184,10 @@ private fun FindCarScreenWaitingPreview() {
             userLocation = null,
             heading = null,
             locationDenied = false,
+            locationOff = false,
             onShowMap = {},
             onOpenSettings = {},
+            onOpenLocationSettings = {},
             onBack = {}
         )
     }

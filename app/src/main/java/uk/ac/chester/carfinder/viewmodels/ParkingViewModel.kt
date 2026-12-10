@@ -44,6 +44,14 @@ class ParkingViewModel(application: Application) : AndroidViewModel(application)
     private val _isSaving = MutableStateFlow(false)
     val isSaving: StateFlow<Boolean> = _isSaving.asStateFlow()
 
+    // Whether the phone's Location setting is on. It follows the setting as the user changes it.
+    val locationOn: StateFlow<Boolean> = locationProvider.locationOnChanges()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), locationProvider.isLocationOn())
+
+    // A message for the user about something that went wrong, or null when there is none
+    private val _message = MutableStateFlow<String?>(null)
+    val message: StateFlow<String?> = _message.asStateFlow()
+
     // Where the phone is now, or null while it is not being followed
     private val _userLocation = MutableStateFlow<Location?>(null)
     val userLocation: StateFlow<Location?> = _userLocation.asStateFlow()
@@ -68,9 +76,16 @@ class ParkingViewModel(application: Application) : AndroidViewModel(application)
             val location = locationProvider.currentLocation()
             if (location != null) {
                 repository.park(location.latitude, location.longitude, note, photoPath)
+            } else {
+                _message.value = "Your position could not be found. Please try again."
             }
             _isSaving.value = false
         }
+    }
+
+    // Called by the screen once it has shown the message, so that it is not shown twice
+    fun messageShown() {
+        _message.value = null
     }
 
     // Called when the user drives away: the current spot stops being the current one

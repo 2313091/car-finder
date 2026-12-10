@@ -31,6 +31,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -51,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import uk.ac.chester.carfinder.data.ParkingSpot
 import uk.ac.chester.carfinder.data.PhotoStore
+import uk.ac.chester.carfinder.ui.components.LocationOffNotice
 import uk.ac.chester.carfinder.ui.components.LocationPermissionNotice
 import uk.ac.chester.carfinder.ui.components.NoCarParked
 import uk.ac.chester.carfinder.ui.theme.CarFinderTheme
@@ -68,11 +71,15 @@ fun ParkScreen(
     isLoading: Boolean,
     canPark: Boolean,
     locationDenied: Boolean,
+    locationOff: Boolean,
+    message: String?,
     onPark: (note: String, photoPath: String?) -> Unit,
     onFindCar: () -> Unit,
     onLeave: () -> Unit,
     onShowHistory: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenLocationSettings: () -> Unit,
+    onMessageShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -105,8 +112,18 @@ fun ParkScreen(
         }
     }
 
+    // Shows a short message at the bottom of the screen when something went wrong
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(message) {
+        if (message != null) {
+            snackbarHostState.showSnackbar(message)
+            onMessageShown()
+        }
+    }
+
     Scaffold(
         modifier = modifier,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("Car Finder") },
@@ -160,6 +177,9 @@ fun ParkScreen(
                     Spacer(modifier = Modifier.height(24.dp))
                     if (locationDenied) {
                         LocationPermissionNotice(onOpenSettings = onOpenSettings)
+                        Spacer(modifier = Modifier.height(12.dp))
+                    } else if (locationOff) {
+                        LocationOffNotice(onOpenLocationSettings = onOpenLocationSettings)
                         Spacer(modifier = Modifier.height(12.dp))
                     }
                     Button(
@@ -264,11 +284,15 @@ private fun ParkScreenEmptyPreview() {
             isLoading = false,
             canPark = true,
             locationDenied = false,
+            locationOff = false,
+            message = null,
             onPark = { _, _ -> },
             onFindCar = {},
             onLeave = {},
             onShowHistory = {},
-            onOpenSettings = {}
+            onOpenSettings = {},
+            onOpenLocationSettings = {},
+            onMessageShown = {}
         )
     }
 }
@@ -287,11 +311,15 @@ private fun ParkScreenParkedPreview() {
             isLoading = false,
             canPark = true,
             locationDenied = false,
+            locationOff = false,
+            message = null,
             onPark = { _, _ -> },
             onFindCar = {},
             onLeave = {},
             onShowHistory = {},
-            onOpenSettings = {}
+            onOpenSettings = {},
+            onOpenLocationSettings = {},
+            onMessageShown = {}
         )
     }
 }

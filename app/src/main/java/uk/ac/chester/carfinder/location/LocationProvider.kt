@@ -1,13 +1,17 @@
 package uk.ac.chester.carfinder.location
 
 import android.Manifest
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.CancellationSignal
 import android.os.Looper
 import androidx.annotation.RequiresPermission
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -25,6 +29,27 @@ class LocationProvider(context: Context) {
         locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
         locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
         else -> null
+    }
+
+    // True when the phone's Location setting is switched on
+    fun isLocationOn(): Boolean = locationManager.isLocationEnabled
+
+    // Reports whether the Location setting is on: once straight away,
+    // and again every time the user switches it on or off
+    fun locationOnChanges(): Flow<Boolean> = callbackFlow {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                trySend(isLocationOn())
+            }
+        }
+        ContextCompat.registerReceiver(
+            appContext,
+            receiver,
+            IntentFilter(LocationManager.MODE_CHANGED_ACTION),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        trySend(isLocationOn())
+        awaitClose { appContext.unregisterReceiver(receiver) }
     }
 
     // Asks the device for its location once.

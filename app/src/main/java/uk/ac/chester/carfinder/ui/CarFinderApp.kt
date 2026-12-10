@@ -20,6 +20,7 @@ import uk.ac.chester.carfinder.location.openWalkingDirections
 import uk.ac.chester.carfinder.ui.components.RequestLocationPermission
 import uk.ac.chester.carfinder.ui.components.hasLocationPermission
 import uk.ac.chester.carfinder.ui.components.openAppSettings
+import uk.ac.chester.carfinder.ui.components.openLocationSettings
 import uk.ac.chester.carfinder.ui.screens.FindCarScreen
 import uk.ac.chester.carfinder.ui.screens.HistoryScreen
 import uk.ac.chester.carfinder.ui.screens.MapScreen
@@ -49,6 +50,8 @@ fun CarFinderApp(viewModel: ParkingViewModel = viewModel()) {
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
     val userLocation by viewModel.userLocation.collectAsStateWithLifecycle()
+    val locationOn by viewModel.locationOn.collectAsStateWithLifecycle()
+    val message by viewModel.message.collectAsStateWithLifecycle()
     var hasPermission by remember { mutableStateOf(false) }
     // True once the user has answered the permission question, so a refusal can be told
     // apart from simply not having been asked yet
@@ -66,12 +69,13 @@ fun CarFinderApp(viewModel: ParkingViewModel = viewModel()) {
         onPauseOrDispose { }
     }
 
-    // Follow the position only while a screen that shows it is visible
+    // Follow the position only while a screen that shows it is visible.
+    // Location being switched on is one of the keys, so following starts again when it is.
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val needsLocation = currentRoute == Routes.FIND || currentRoute == Routes.MAP
-    LifecycleStartEffect(hasPermission, needsLocation) {
-        if (hasPermission && needsLocation) viewModel.startTracking()
+    LifecycleStartEffect(hasPermission, needsLocation, locationOn) {
+        if (hasPermission && needsLocation && locationOn) viewModel.startTracking()
         onStopOrDispose { viewModel.stopTracking() }
     }
 
@@ -80,13 +84,17 @@ fun CarFinderApp(viewModel: ParkingViewModel = viewModel()) {
             ParkScreen(
                 spot = spot,
                 isLoading = isLoading,
-                canPark = hasPermission && !isSaving,
+                canPark = hasPermission && locationOn && !isSaving,
                 locationDenied = locationDenied,
+                locationOff = !locationOn,
+                message = message,
                 onPark = { note, photoPath -> viewModel.parkHere(note, photoPath) },
                 onFindCar = { navController.navigate(Routes.FIND) { launchSingleTop = true } },
                 onLeave = { viewModel.leaveSpot() },
                 onShowHistory = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } },
-                onOpenSettings = { openAppSettings(context) }
+                onOpenSettings = { openAppSettings(context) },
+                onOpenLocationSettings = { openLocationSettings(context) },
+                onMessageShown = { viewModel.messageShown() }
             )
         }
         composable(Routes.FIND) {
@@ -99,8 +107,10 @@ fun CarFinderApp(viewModel: ParkingViewModel = viewModel()) {
                     userLocation = userLocation,
                     heading = heading,
                     locationDenied = locationDenied,
+                    locationOff = !locationOn,
                     onShowMap = { navController.navigate(Routes.MAP) { launchSingleTop = true } },
                     onOpenSettings = { openAppSettings(context) },
+                    onOpenLocationSettings = { openLocationSettings(context) },
                     onBack = { navController.popBackStack() }
                 )
             }
