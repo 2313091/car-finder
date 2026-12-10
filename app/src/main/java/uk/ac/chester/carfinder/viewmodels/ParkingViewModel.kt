@@ -36,6 +36,10 @@ class ParkingViewModel(application: Application) : AndroidViewModel(application)
         .onEach { _isLoading.value = false }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    // The spots the car has left, newest first, for the history screen
+    val pastSpots: StateFlow<List<ParkingSpot>> = repository.pastSpots
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     // True while the app is waiting for a position to save
     private val _isSaving = MutableStateFlow(false)
     val isSaving: StateFlow<Boolean> = _isSaving.asStateFlow()

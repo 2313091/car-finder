@@ -9,6 +9,9 @@ class ParkingRepository(private val parkingDao: ParkingDao) {
     // The spot the car is parked in now, or null when no car is parked
     val currentSpot: Flow<ParkingSpot?> = parkingDao.currentSpot()
 
+    // The spots the car has left, newest first
+    val pastSpots: Flow<List<ParkingSpot>> = parkingDao.pastSpots()
+
     // Saves a new spot, parked at this moment
     suspend fun park(latitude: Double, longitude: Double, note: String, photoPath: String?) {
         parkingDao.insert(
