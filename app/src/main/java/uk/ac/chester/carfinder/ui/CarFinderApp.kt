@@ -1,11 +1,13 @@
 package uk.ac.chester.carfinder.ui
 
 import android.annotation.SuppressLint
+import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -13,6 +15,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import uk.ac.chester.carfinder.location.openWalkingDirections
 import uk.ac.chester.carfinder.ui.components.RequestLocationPermission
 import uk.ac.chester.carfinder.ui.screens.FindCarScreen
 import uk.ac.chester.carfinder.ui.screens.MapScreen
@@ -35,6 +38,7 @@ private object Routes {
 @Composable
 fun CarFinderApp(viewModel: ParkingViewModel = viewModel()) {
     val navController = rememberNavController()
+    val context = LocalContext.current
 
     val spot by viewModel.currentSpot.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
@@ -83,6 +87,14 @@ fun CarFinderApp(viewModel: ParkingViewModel = viewModel()) {
                 MapScreen(
                     spot = parkedSpot,
                     userLocation = userLocation,
+                    onDirections = {
+                        val opened = openWalkingDirections(
+                            context, parkedSpot.latitude, parkedSpot.longitude
+                        )
+                        if (!opened) {
+                            Toast.makeText(context, "No maps app was found", Toast.LENGTH_LONG).show()
+                        }
+                    },
                     onBack = { navController.popBackStack() }
                 )
             }
