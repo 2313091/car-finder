@@ -37,5 +37,16 @@ fun bearingDegrees(fromLat: Double, fromLon: Double, toLat: Double, toLon: Doubl
 fun arrowRotation(bearingToCar: Double, phoneHeading: Double): Double =
     normaliseDegrees(bearingToCar - phoneHeading)
 
+// The nearest of the eight compass points to a bearing, for example "north-east" for 41 degrees
+fun compassPoint(bearing: Double): String {
+    val points = listOf(
+        "north", "north-east", "east", "south-east",
+        "south", "south-west", "west", "north-west"
+    )
+    // Each point covers 45 degrees, centred on its own direction
+    val index = ((normaliseDegrees(bearing) + 22.5) / 45).toInt() % points.size
+    return points[index]
+}
+
 // Brings any angle into the range 0 up to (but not including) 360
 private fun normaliseDegrees(degrees: Double): Double = ((degrees % 360) + 360) % 360

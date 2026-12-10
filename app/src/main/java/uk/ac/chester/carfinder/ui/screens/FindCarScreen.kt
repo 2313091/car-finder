@@ -25,11 +25,13 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import uk.ac.chester.carfinder.data.ParkingSpot
 import uk.ac.chester.carfinder.location.arrowRotation
 import uk.ac.chester.carfinder.location.bearingDegrees
+import uk.ac.chester.carfinder.location.compassPoint
 import uk.ac.chester.carfinder.location.distanceMetres
 import uk.ac.chester.carfinder.ui.components.DirectionArrow
 import uk.ac.chester.carfinder.ui.components.LocationOffNotice
@@ -49,6 +51,7 @@ fun FindCarScreen(
     spot: ParkingSpot,
     userLocation: Location?,
     heading: Double?,
+    hasCompass: Boolean,
     locationDenied: Boolean,
     locationOff: Boolean,
     onShowMap: () -> Unit,
@@ -103,6 +106,17 @@ fun FindCarScreen(
                 val rotation = arrowRotation(bearing, heading ?: 0.0)
 
                 DirectionArrow(rotationDegrees = rotation.toFloat())
+                if (!hasCompass) {
+                    // Without a compass the arrow cannot turn with the phone, so say what it shows
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = "This phone has no compass, so the arrow works like a map with " +
+                            "north at the top. Your car is to the ${compassPoint(bearing)}.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
                 Spacer(modifier = Modifier.height(24.dp))
                 Text(text = formatDistance(distance), style = MaterialTheme.typography.displayMedium)
                 if (distance < NEARBY_METRES) {
@@ -165,6 +179,7 @@ private fun FindCarScreenPreview() {
             spot = previewSpot,
             userLocation = here,
             heading = 20.0,
+            hasCompass = true,
             locationDenied = false,
             locationOff = false,
             onShowMap = {},
@@ -183,6 +198,7 @@ private fun FindCarScreenWaitingPreview() {
             spot = previewSpot,
             userLocation = null,
             heading = null,
+            hasCompass = true,
             locationDenied = false,
             locationOff = false,
             onShowMap = {},

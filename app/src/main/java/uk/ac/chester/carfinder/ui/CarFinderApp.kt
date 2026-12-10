@@ -106,6 +106,7 @@ fun CarFinderApp(viewModel: ParkingViewModel = viewModel()) {
                     spot = parkedSpot,
                     userLocation = userLocation,
                     heading = heading,
+                    hasCompass = viewModel.hasCompass,
                     locationDenied = locationDenied,
                     locationOff = !locationOn,
                     onShowMap = { navController.navigate(Routes.MAP) { launchSingleTop = true } },

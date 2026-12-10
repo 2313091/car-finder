@@ -19,6 +19,9 @@ class CompassSensor(context: Context) {
     private val rotationSensor: Sensor? =
         sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
 
+    // False on a phone that cannot tell which way it is facing
+    val isAvailable: Boolean = rotationSensor != null
+
     // Sends the direction the top of the phone is pointing, in degrees from north (0 up to 360).
     // The sensor is only switched on while something is collecting the flow.
     fun headings(): Flow<Double> = callbackFlow {

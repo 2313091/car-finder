@@ -59,6 +59,9 @@ class ParkingViewModel(application: Application) : AndroidViewModel(application)
     // The coroutine that follows the phone's position, kept so that it can be stopped
     private var trackingJob: Job? = null
 
+    // False on a phone with no compass, where the arrow cannot follow the way the phone is turned
+    val hasCompass: Boolean = compassSensor.isAvailable
+
     // Which way the phone is facing in degrees from north, or null before the first reading.
     // The sensor runs only while a screen is collecting this.
     val heading: StateFlow<Double?> = compassSensor.headings()
