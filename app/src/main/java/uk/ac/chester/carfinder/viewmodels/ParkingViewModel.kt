@@ -34,11 +34,12 @@ class ParkingViewModel(application: Application) : AndroidViewModel(application)
     private val _isSaving = MutableStateFlow(false)
     val isSaving: StateFlow<Boolean> = _isSaving.asStateFlow()
 
-    // Reads the current location and saves it as the parking spot
+    // Reads the current location and saves it as the parking spot,
+    // together with the note and the photo if the user added them
     @RequiresPermission(
         anyOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION]
     )
-    fun parkHere() {
+    fun parkHere(note: String = "", photoPath: String? = null) {
         if (_isSaving.value) return
         viewModelScope.launch {
             _isSaving.value = true
@@ -48,6 +49,8 @@ class ParkingViewModel(application: Application) : AndroidViewModel(application)
                     ParkingSpot(
                         latitude = location.latitude,
                         longitude = location.longitude,
+                        note = note,
+                        photoPath = photoPath,
                         parkedAt = System.currentTimeMillis()
                     )
                 )

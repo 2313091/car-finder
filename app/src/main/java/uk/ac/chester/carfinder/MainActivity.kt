@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
                     spot = spot,
                     isLoading = isLoading,
                     canPark = hasPermission && !isSaving,
-                    onPark = { viewModel.parkHere() }
+                    onPark = { note, photoPath -> viewModel.parkHere(note, photoPath) }
                 )
             }
         }
